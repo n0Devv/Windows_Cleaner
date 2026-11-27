@@ -1,0 +1,22 @@
+# Dados de execução e arquivos pessoais
+*.log
+limpeza-*.log
+limpeza-gui-*.log
+programas-instalados.csv
+*.csv
+
+# Temporários e artefatos de teste
+_render-tmp.ps1
+*.tmp
+*.temp
+*.bak
+
+# Sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp

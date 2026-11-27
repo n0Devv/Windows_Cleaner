@@ -1,0 +1,42 @@
+name: Validar scripts
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sintaxe:
+    name: Sintaxe do PowerShell
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar sintaxe
+        shell: pwsh
+        run: |
+          $falhas = 0
+
+          Get-ChildItem -Path . -Filter *.ps1 -Recurse | ForEach-Object {
+            $erros = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName, [ref]$null, [ref]$erros)
+
+            if ($erros) {
+              $falhas++
+              $erros | ForEach-Object {
+                Write-Host ("::error file={0},line={1}::{2}" -f `
+                  $_.Extent.File, $_.Extent.StartLineNumber, $_.Message)
+              }
+            } else {
+              Write-Host ("OK: {0}" -f $_.Name)
+            }
+          }
+
+          if ($falhas -gt 0) {
+            Write-Host ("{0} arquivo(s) com erro de sintaxe." -f $falhas)
+            exit 1
+          }
+
+          Write-Host "Todos os scripts passaram na verificação."
